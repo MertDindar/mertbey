@@ -1,14 +1,18 @@
 # Tarih Arenası
 
-Tarihin büyük isimleriyle oynanan, Türkçe seslendirmeli, gerçek zamanlı birleştirmeli kart savaşı.
+Tarihin büyük isimleriyle oynanan, Türkçe seslendirmeli, arkadaşla çevrimiçi düello yapılabilen birleştirmeli kart savaşı.
 
 `index.html` dosyasını tarayıcıda aç. Kurulum gerektirmez, telefonda da çalışır.
 
 ## Oynanış
-- Alttan kart seç, kendi sahandaki boş kareye koy. Kartlar **akçe** harcar, akçe zamanla dolar.
-- Aynı kahramandan aynı yıldızda iki tane varsa birine, sonra diğerine dokun: birleşir, yıldızı artar (en fazla 5★).
-- Kahramanlar kendi sütunlarındaki en öndeki düşmana vurur; sütun boşsa kaleye vurur.
-- 3 dakika. Son 60 saniyede akçe iki kat hızlı dolar. Kalesi önce yıkılan kaybeder.
+- **Çağır:** Akçe harca, destendeki 5 kahramandan biri rastgele sahana iner. Her iki çağrıda bir fiyat 1 artar.
+- **Birleştir:** Bir kahramanı sürükleyip aynı isim ve yıldızdaki eşinin üstüne bırak; yıldızı artar (en fazla 5★), yeteneği güçlenir.
+- **Güçlendir:** Alttaki kahraman düğmeleriyle o kahramanın tüm kopyalarını maç boyunca güçlendir.
+- **Fraksiyonlar:** Komutanlar, Bilginler, Ustalar, Bilgeler. Aynı fraksiyondan 2 ya da 3 farklı kahraman sahadaysa bonus açılır.
+- Kahramanlar kendi sütunundaki en öndeki düşmana vurur; sütun boşsa kaleye. 3 dakika, son dakikada akçe iki kat.
+
+## Çok oyunculu
+Claude Artifact olarak açıldığında "Arkadaşınla Düello" ile oda kurulur, 4 haneli kodla katılınır. Oda sahibi oyunu yönetir, rakip hamlelerini gönderir; sonradan gelenler izleyici olur. Bu mod yalnızca Claude hesabıyla giriş yapmış, artifact'ın paylaşıldığı kişilerde çalışır; `index.html` tek başına açıldığında yalnızca bilgisayara karşı oynanır.
 
 ## Kahramanlar
 | Kahraman | Rol | Yetenek |
