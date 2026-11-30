@@ -1,15 +1,20 @@
 # Tarih Arenası
 
-Tarihin büyük isimleriyle oynanan, Türkçe seslendirmeli, arkadaşla çevrimiçi düello yapılabilen birleştirmeli kart savaşı.
+Tarihin büyük isimleriyle oynanan, Türkçe seslendirmeli, 3D arenada oynanan, arkadaşla çevrimiçi düello yapılabilen, tur tabanlı birleştirmeli kart savaşı (Three.js).
 
 `index.html` dosyasını tarayıcıda aç. Kurulum gerektirmez, telefonda da çalışır.
 
 ## Oynanış
-- **Çağır:** Akçe harca, destendeki 5 kahramandan biri rastgele sahana iner. Her iki çağrıda bir fiyat 1 artar.
-- **Birleştir:** Bir kahramanı sürükleyip aynı isim ve yıldızdaki eşinin üstüne bırak; yıldızı artar (en fazla 5★), yeteneği güçlenir.
-- **Güçlendir:** Alttaki kahraman düğmeleriyle o kahramanın tüm kopyalarını maç boyunca güçlendir.
-- **Fraksiyonlar:** Komutanlar, Bilginler, Ustalar, Bilgeler. Aynı fraksiyondan 2 ya da 3 farklı kahraman sahadaysa bonus açılır.
-- Kahramanlar kendi sütunundaki en öndeki düşmana vurur; sütun boşsa kaleye. 3 dakika, son dakikada akçe iki kat.
+- **Hazırlık turu:** 3 altınla "Çağır": destendeki 5 kahramandan biri rastgele kareye iner. Kahramanları sürükleyip yerleştir.
+- **Birleştir:** Aynı kahraman ve yıldızdaki ikisini üst üste bırak; yıldız artar (en fazla 5★).
+- **Güçlendirme alanı:** Her kahramanın alan şekli var (sıra, sütun, artı, çapraz, çevre); birleştirince alandaki dostlar kalıcı güç kazanır.
+- **Hazine sandıkları:** Alan sandığa değerse sayısı düşer; 0 olunca 5 altın verir.
+- **Sat:** Kahramanı alttaki satış alanına sürükle.
+- **Savaş turu:** Ordular yürür ve çarpışır, yetenekler enerjiyle çalışır. Turu kaybeden 1 can kaybeder; 5 canı biten kaybeder.
+- **Fraksiyonlar:** Komutanlar, Bilginler, Ustalar, Bilgeler; aynı fraksiyondan 2-3 farklı kahraman bonus açar.
+
+## 3D modeller
+Karakterler şimdilik kodla çizilmiş oyuncak figürlerdir. `MODEL_URLS` içine GLB adresleri eklenirse (ör. TripoSR ile üretilmiş) o karakterler otomatik olarak bu modellerle değiştirilir.
 
 ## Çok oyunculu
 Claude Artifact olarak açıldığında "Arkadaşınla Düello" ile oda kurulur, 4 haneli kodla katılınır. Oda sahibi oyunu yönetir, rakip hamlelerini gönderir; sonradan gelenler izleyici olur. Bu mod yalnızca Claude hesabıyla giriş yapmış, artifact'ın paylaşıldığı kişilerde çalışır; `index.html` tek başına açıldığında yalnızca bilgisayara karşı oynanır.
