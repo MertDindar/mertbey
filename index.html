@@ -1372,17 +1372,25 @@ const CARIC={
   ataturk:{ skin:'#eec4a0', eye:'#5aa2f0', brow:'#5e4228', hair:'#8c6b44', lids:0.78, browAng:0.58, browThick:1.6, browY:0.23, eyeS:0.82 },
   fatih:{ skin:'#d49c76', eye:'#3a2618', brow:'#2a1a12', lids:0.45, browAng:0.15, browThick:1.3, browY:0.27, eyeS:0.9, beard:'#3d2416' },
   einstein:{ skin:'#efc5a0', eye:'#6b4a2e', brow:'#ecebe6', lids:0.5, browAng:-0.32, browThick:1.6, browY:0.29, eyeS:0.95, hair:'#f4f3ef' },
+  tesla:{ skin:'#eecaa8', eye:'#5d7490', brow:'#1c1816', lids:0.62, browAng:0.22, browThick:1.0, browY:0.26, eyeS:0.85, long:true, hairStyle:'part', hair:'#1c1816', moustache:'thin', mcol:'#1c1816', nose:'thin', mouth:'line' },
+  curie:{ skin:'#f2d0b4', eye:'#6a5a4a', brow:'#6a5a4c', lids:0.55, browAng:-0.08, browThick:0.75, browY:0.27, eyeS:1.0, hairStyle:'bun', hair:'#7a6a5a', female:true, nose:'small', mouth:'soft' },
+  sinan:{ skin:'#d9a985', eye:'#4a3426', brow:'#e8e6e0', lids:0.55, browAng:-0.18, browThick:1.5, browY:0.29, eyeS:0.85, kavuk:'tall', beard:'#e8e6e0', beardLen:1.45, pointed:true, nose:'big', wrinkles:true },
+  piri:{ skin:'#c98f68', eye:'#3d2a1c', brow:'#4a301c', lids:0.85, browAng:0.12, browThick:1.3, browY:0.25, eyeS:0.9, turban:{col:'#f6f2e6',band:'#c0392b',cy:0.98,sy:0.62,sc:1.05}, beard:'#6a4426', beardLen:0.95, pointed:false, nose:'big', moustache:'full', mcol:'#6a4426' },
+  cahit:{ skin:'#ecc3a0', eye:'#4a3a2c', brow:'#8a8580', lids:0.45, browAng:-0.05, browThick:1.1, browY:0.3, eyeS:0.9, hairStyle:'bald', hair:'#8a8580', glasses:true, nose:'medium', mouth:'smile' },
+  ibnisina:{ skin:'#d3a07c', eye:'#2e2018', brow:'#1e1612', lids:0.6, browAng:0.05, browThick:1.25, browY:0.27, eyeS:0.88, turban:{col:'#fbf8f0',band:null,cy:1.0,sy:0.7,sc:1.15}, beard:'#1e1612', beardLen:1.25, pointed:true, nose:'medium' },
+  hezarfen:{ skin:'#e2b08a', eye:'#3a2a1e', brow:'#3a2618', lids:0.4, browAng:0.32, browThick:1.25, browY:0.26, eyeS:0.92, turban:{col:'#f4f1e8',band:'#2f7f9a',cy:0.92,sy:0.52,sc:0.98}, beard:'#3a2618', beardLen:0.55, pointed:false, nose:'medium', mouth:'grin' },
+  hoca:{ skin:'#e0aa82', eye:'#3a2a1e', brow:'#ecebe6', lids:0.92, browAng:-0.25, browThick:1.4, browY:0.27, eyeS:0.9, turban:{col:'#fbf8f0',band:null,cy:1.26,sy:0.86,sc:1.34}, beard:'#f0efe9', beardLen:1.5, pointed:true, nose:'round', mouth:'laugh', moustache:'full', mcol:'#f0efe9' },
 };
 const OUTLINE_MAT = HAS3D ? new THREE.MeshBasicMaterial({color:'#1a1210',side:THREE.BackSide}) : null;
 function buildCaricHead(id,r){
   const c=CARIC[id], g=new THREE.Group(), outl=[];
-  const add=(gm,m,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,line=true)=>{ const o=new THREE.Mesh(gm,m); o.position.set(x*r,y*r,z*r); o.scale.set(sx*r,sy*r,sz*r); o.rotation.set(rx,ry,rz); o.castShadow=true; o.userData.toon=!!(m.isMeshToonMaterial); g.add(o); if(line) outl.push(o); return o; };
+  const add=(gm,m,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,line=true)=>{ if(typeof m==='string') m=mat(m); const o=new THREE.Mesh(gm,m); o.position.set(x*r,y*r,z*r); o.scale.set(sx*r,sy*r,sz*r); o.rotation.set(rx,ry,rz); o.castShadow=true; o.userData.toon=!!(m.isMeshToonMaterial); g.add(o); if(line) outl.push(o); return o; };
   const skin=mat(c.skin), skinD=mat(new THREE.Color(c.skin).multiplyScalar(0.8).getStyle()), lip=mat('#9a5646');
-  const long = id==='ataturk';
+  const long = id==='ataturk'||!!c.long;
   // kafatası: Atatürk'te daha uzun ve köşeli yüz
   add(SPH(),skin,0,0.1,-0.02,long?0.82:0.98,long?1.14:1.06,0.93);
   add(SPH(),skin,0,-0.42,0.1,long?0.66:0.8,long?0.68:0.6,0.78);
-  if(long){ add(SPH(),skin,0,-0.92,0.36,0.26,0.16,0.2); for(const s of [-1,1]) add(CAP(),skinD,s*0.42,-0.36,0.7,0.012,0.14,0.012,0,0,s*0.35,false); }
+  if(long&&!c.beard){ add(SPH(),skin,0,-0.92,0.36,0.26,0.16,0.2); for(const s of [-1,1]) add(CAP(),skinD,s*0.42,-0.36,0.7,0.012,0.14,0.012,0,0,s*0.35,false); }
   for(const s of [-1,1]){ add(SPH(),skin,s*(long?0.88:0.96),-0.02,-0.06,0.14,0.26,0.12); add(SPH(),skinD,s*(long?0.91:0.99),-0.02,-0.04,0.06,0.14,0.06,0,0,0,false); }
   // gözler
   for(const s of [-1,1]){ const k=c.eyeS, ex=s*0.32, ey=0.04, ez=long?0.8:0.84;
@@ -1391,7 +1399,8 @@ function buildCaricHead(id,r){
     add(SPH(),basic('#0d0b0a'),ex,ey-0.02,ez+0.085,0.05*k,0.056*k,0.03,0,0,0,false);
     add(SPH(),basic('#ffffff'),ex+0.04,ey+0.03,ez+0.1,0.024,0.024,0.015,0,0,0,false);
     add(SPH(),skin,ex,ey+0.19*k-0.12*c.lids*k,ez+0.012,0.215*k,0.13*k,0.11,0,0,-s*0.18*c.lids,false);
-    if(id==='einstein') add(SPH(),skinD,ex,ey-0.19,ez-0.01,0.18,0.055,0.08,0,0,0,false);
+    if(id==='einstein'||c.wrinkles) add(SPH(),skinD,ex,ey-0.19,ez-0.01,0.18,0.055,0.08,0,0,0,false);
+    if(c.female) for(let j=0;j<3;j++) add(CAP(),'#1a1410',ex+s*(0.08+j*0.06),ey+0.15+j*0.02,ez+0.06,0.012,0.05,0.012,0,0,s*(0.6+j*0.3),false);
     const bt=c.browThick; add(CAP(),mat(c.brow),ex+s*0.02,ey+c.browY,ez-0.0,0.05*bt,0.17,0.06*bt,0.1,0,Math.PI/2+s*c.browAng);
   }
   // burun
@@ -1420,6 +1429,35 @@ function buildCaricHead(id,r){
     const cone=add(CONE(),bd,0,-1.12,0.55,0.34,0.6,0.28); cone.rotation.x=Math.PI+0.3;
     for(const s of [-1,1]){ add(SPH(),bd,s*0.66,-0.15,0.32,0.22,0.42,0.3); add(CAP(),bd,s*0.15,-0.4,0.98,0.045,0.13,0.045,0,0,Math.PI/2+s*0.45); }
     add(SPH(),skin,0,-0.5,0.92,0.2,0.06,0.06,0,0,0,false); }
+
+  // ---- ortak parçalar (kalan kahramanlar) ----
+  if(c.nose==='thin'){ add(CAP(),skin,0,-0.08,0.86,0.06,0.18,0.07,-0.3); add(SPH(),skin,0,-0.28,0.95,0.08,0.07,0.08); }
+  if(c.nose==='small'){ add(SPH(),skin,0,-0.16,0.92,0.08,0.08,0.08); }
+  if(c.nose==='medium'){ add(CAP(),skin,0,-0.08,0.9,0.07,0.12,0.08,-0.4); add(SPH(),skin,0,-0.22,0.99,0.1,0.09,0.09); }
+  if(c.nose==='big'){ add(CAP(),skin,0,-0.06,0.92,0.09,0.14,0.1,-0.5); add(SPH(),skin,0,-0.24,1.04,0.14,0.12,0.12); for(const s of [-1,1]) add(SPH(),skin,s*0.11,-0.26,0.97,0.07,0.06,0.06); }
+  if(c.nose==='round'){ add(SPH(),skin,0,-0.16,1.0,0.19,0.17,0.15); add(SPH(),'#e89a80',0,-0.13,1.12,0.07,0.05,0.04,0,0,0,false); }
+  const ml=(x,y,z,len,rz)=>add(CAP(),'#8a4a3c',x,y,z,0.02,len,0.02,0,0,rz,false);
+  if(c.mouth==='line') ml(0,-0.5,0.82,0.1,Math.PI/2);
+  if(c.mouth==='soft'){ add(SPH(),'#b0675a',0,-0.48,0.84,0.1,0.035,0.04,0,0,0,false); for(const s of [-1,1]) add(SPH(),'#f0a8a0',s*0.48,-0.24,0.74,0.12,0.07,0.04,0,0,0,false); }
+  if(c.mouth==='smile'||c.mouth==='grin'){ ml(0,-0.5,0.84,0.08,Math.PI/2); for(const s of [-1,1]) ml(s*0.11,-0.47,0.82,0.05,Math.PI/2-s*0.7); if(c.mouth==='grin') add(SPH(),'#ffffff',0,-0.49,0.85,0.09,0.025,0.02,0,0,0,false); }
+  if(c.mouth==='laugh'){ add(SPH(),'#5a2018',0,-0.52,0.82,0.15,0.08,0.06,0,0,0,false); add(SPH(),'#ffffff',0,-0.48,0.85,0.11,0.025,0.03,0,0,0,false); for(const s of [-1,1]) add(SPH(),'#f09a88',s*0.46,-0.22,0.76,0.13,0.08,0.04,0,0,0,false); }
+  if(c.hairStyle==='part'){ const hm=mat(c.hair); add(SPH(),hm,0,0.46,-0.24,0.86,0.72,0.84); for(const s of [-1,1]) add(SPH(),hm,s*0.38,0.82,0.12,0.5,0.32,0.62,0,0,-s*0.38); for(const s of [-1,1]) add(SPH(),hm,s*0.74,0.3,-0.2,0.18,0.38,0.5); }
+  if(c.hairStyle==='bun'){ const hm=mat(c.hair); add(SPH(),hm,0,0.5,-0.14,1.02,0.66,0.98); for(const s of [-1,1]) add(SPH(),hm,s*0.62,0.62,0.32,0.4,0.3,0.36,0,0,-s*0.5); add(SPH(),hm,0,0.5,-0.98,0.36,0.34,0.32); add(TOR(),mat(new THREE.Color(c.hair).multiplyScalar(0.8).getStyle()),0,0.5,-0.86,0.2,0.2,0.4); }
+  if(c.hairStyle==='bald'){ const hm=mat(c.hair); for(const s of [-1,1]){ add(SPH(),hm,s*0.82,0.2,-0.22,0.26,0.36,0.55); add(SPH(),hm,s*0.5,0.12,-0.72,0.4,0.36,0.32); } add(SPH(),hm,0,0.1,-0.86,0.5,0.38,0.24); add(SPH(),'#ffffff',0.25,0.86,0.42,0.12,0.07,0.04,0,0,0,false); }
+  if(c.kavuk==='tall'){ const w=mat('#fbf8f0'); add(CYL(),w,0,1.22,-0.04,0.66,1.1,0.66); add(SPH(),w,0,1.78,-0.04,0.66,0.12,0.66); add(TOR(),'#ece6d8',0,0.62,-0.02,0.95,0.95,1.3,Math.PI/2); add(TOR(),'#fbf8f0',0,0.78,-0.02,0.9,0.9,1.1,Math.PI/2+0.08); }
+  if(c.turban){ const t=c.turban, w=mat(t.col), wd=mat(new THREE.Color(t.col).multiplyScalar(0.9).getStyle());
+    add(SPH(),w,0,t.cy,-0.04,1.18*t.sc,t.sy,1.16*t.sc);
+    for(let i=0;i<3;i++) add(TOR(),i%2?wd:w,0,t.cy-0.42+i*0.15,-0.02,(0.94-i*0.07)*Math.max(1,t.sc*0.95),(0.94-i*0.07)*Math.max(1,t.sc*0.95),1.1,Math.PI/2+0.1*(i-1),0,0.08*(i-1));
+    if(t.band) add(TOR(),t.band,0,t.cy-0.18,-0.02,0.97*t.sc,0.97*t.sc,0.6,Math.PI/2); }
+  if(c.beard&&id!=='fatih'){ const bd=mat(c.beard), L=c.beardLen||1;
+    add(SPH(),bd,0,-0.56-0.08*(L-1),0.34,0.8,0.68*L,0.62);
+    if(c.pointed){ const cn=add(CONE(),bd,0,-0.62-0.62*L,0.5,0.3,0.55*L,0.26); cn.rotation.x=Math.PI+0.3; }
+    for(const s of [-1,1]) add(SPH(),bd,s*0.64,-0.15,0.3,0.22,0.42,0.3);
+    if(c.mouth==='laugh') add(SPH(),'#5a2018',0,-0.5,0.95,0.14,0.07,0.05,0,0,0,false); else add(SPH(),skin,0,-0.5,0.92,0.18,0.05,0.06,0,0,0,false); }
+  if(c.moustache==='thin') for(const s of [-1,1]) add(CAP(),c.mcol,s*0.14,-0.37,0.9,0.025,0.13,0.025,0,0,Math.PI/2+s*0.32);
+  if(c.moustache==='full') for(const s of [-1,1]) add(CAP(),c.mcol,s*0.15,-0.38,0.97,0.055,0.14,0.055,0,0,Math.PI/2+s*0.5);
+  if(c.glasses){ for(const s of [-1,1]) add(TOR(),'#151515',s*0.32,0.03,0.95,0.2,0.2,0.3); add(CAP(),'#151515',0,0.05,0.97,0.02,0.07,0.02,0,0,Math.PI/2); for(const s of [-1,1]) add(CAP(),'#151515',s*0.6,0.06,0.55,0.02,0.36,0.02,Math.PI/2,0,0); }
+  if(c.wrinkles) for(let i=0;i<2;i++) add(CAP(),skinD,0,0.4+i*0.09,0.84-i*0.04,0.012,0.2,0.012,0,0,Math.PI/2,false);
   for(const o of outl){ const l=new THREE.Mesh(o.geometry,OUTLINE_MAT); l.position.copy(o.position); l.rotation.copy(o.rotation); l.scale.copy(o.scale).multiplyScalar(1.045); l.userData.outline=true; g.add(l); }
   return g;
 }
