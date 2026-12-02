@@ -40,3 +40,6 @@ Replikler tarayıcının Web Speech API'siyle **tr-TR** dilinde okunur. Cihazda 
 Ses efektleri Web Audio ile kodda üretilir, dış dosya yoktur.
 
 `tarih-arenasi.html`, Claude Artifact olarak yayınlanan kaynak dosyadır. `index.html` de aynı oyundur, tam HTML belgesi olarak sarılmıştır.
+
+## Emeği geçenler
+- Karakter gövdesi, kıyafet parçaları ve animasyonlar: [KayKit](https://kaylousberg.com) (Kay Lousberg) ve [NoLimitNexus/game-models](https://github.com/NoLimitNexus/game-models), CC0. `kit.json` bu dosyaların seçilmiş ve küçültülmüş halini içerir; `index.html` ile aynı klasörde durmalıdır.
