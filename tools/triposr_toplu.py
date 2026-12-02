@@ -1,4 +1,4 @@
-"""
+r"""
 Tarih Arenası: TripoSR toplu model üretimi.
 
 Ne yapar: refs klasöründeki her görselden (ör. ataturk.jpg) dokulu bir GLB modeli üretir
