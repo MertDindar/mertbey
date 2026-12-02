@@ -43,4 +43,3 @@ Ses efektleri Web Audio ile kodda üretilir, dış dosya yoktur.
 
 ## Emeği geçenler
 - Karakter gövdesi, kıyafet parçaları ve animasyonlar: [KayKit](https://kaylousberg.com) (Kay Lousberg) ve [NoLimitNexus/game-models](https://github.com/NoLimitNexus/game-models), CC0. `kit.json` bu dosyaların seçilmiş ve küçültülmüş halini içerir; `index.html` ile aynı klasörde durmalıdır.
-- Atatürk, Einstein, Tesla, Curie ve Fatih'in başları, Wikimedia Commons'taki kamu malı portrelerden TripoSR (Stability AI ve Tripo AI, MIT lisansı) ile üretildi. Kaynaklar: `Ataturk1930s.jpg`, `Albert Einstein Head.jpg`, `Tesla circa 1890.jpeg`, `Marie Curie c1920.jpg`, `Portrait of Mehmed II by Gentile Bellini (Cropped).png`.

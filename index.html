@@ -1327,7 +1327,7 @@ function bindPointer(el){
    ============================================================ */
 const PART_HIDES={ top_tee:['skin_torso','skin_armUpperL','skin_armUpperR'], top_long:['skin_torso','skin_armUpperL','skin_armUpperR','skin_armLowerL','skin_armLowerR'], top_tunic:['skin_torso','skin_armUpperL','skin_armUpperR','skin_armLowerL','skin_armLowerR'], bottom_trousers:['skin_legUpperL','skin_legUpperR','skin_legLowerL','skin_legLowerR'], boots_tall:['skin_footL','skin_footR'], boots_low:['skin_footL','skin_footR'] };
 const LOOKS={
-  ataturk:{parts:['hair_short','top_long','bottom_trousers','boots_tall'], col:{skin:'#f0c8a0',hair:'#c9a165',shirt:'#5a6a4c',linen:'#4e5c42',trousers:'#4a5640',belt:'#3a2a1a',boots:'#1e1712',eyes:'#2a5d9a'}, hat:'kalpak', epaulet:true, prop:'sword', atk:'Melee_1H_Attack_Slice_Diagonal', skill:'Melee_1H_Attack_Jump_Chop'},
+  ataturk:{parts:['hair_short','top_long','bottom_trousers','boots_tall'], col:{skin:'#f0c8a0',hair:'#c9a165',shirt:'#5a6a4c',linen:'#4e5c42',trousers:'#4a5640',belt:'#3a2a1a',boots:'#1e1712',eyes:'#2a5d9a'}, hat:'kalpak', prop:'sword', atk:'Melee_1H_Attack_Slice_Diagonal', skill:'Melee_1H_Attack_Jump_Chop'},
   fatih:{parts:['top_long','bottom_trousers','boots_low','beard_short'], col:{shirt:'#b3262b',linen:'#e2b33c',trousers:'#7d1a1e',boots:'#3a2a20',hair:'#2a1d17'}, hat:'kavuk_big', robe:'#b3262b', prop:'scimitar', atk:'Ranged_Magic_Shoot', skill:'Ranged_Magic_Summon'},
   piri:{parts:['top_long','bottom_trousers','boots_tall','beard_short'], col:{shirt:'#284777',linen:'#e2b33c',trousers:'#1d2f4f',boots:'#2a1d14',hair:'#5a3a22'}, hat:'turban_red', prop:'spyglass', atk:'Ranged_1H_Shoot', skill:'Ranged_Magic_Raise'},
   einstein:{parts:['hair_tousled','top_long','bottom_trousers','boots_low'], col:{hair:'#f2f2f0',shirt:'#6d6a66',linen:'#f2efe8',trousers:'#4a4743',boots:'#2e2420'}, moustache:'#f2f2f0', prop:'orb', propColor:'#c9b8ff', atk:'Ranged_Magic_Shoot', skill:'Ranged_Magic_Spellcasting'},
@@ -1367,14 +1367,71 @@ async function loadKit(){
   }catch(e){ KIT.failed=true; }
 }
 function toToon(m,name){ const t=new THREE.MeshToonMaterial({color:m.color?m.color.clone():new THREE.Color('#ffffff'),map:m.map||null,gradientMap:TOON}); t.name=name||m.name; return t; }
+/* ---- karikatür başlar: tek tarz, kişinin en tanınır özellikleri abartılır ---- */
+const CARIC={
+  ataturk:{ skin:'#eec4a0', eye:'#5aa2f0', brow:'#5e4228', hair:'#8c6b44', lids:0.78, browAng:0.58, browThick:1.6, browY:0.23, eyeS:0.82 },
+  fatih:{ skin:'#d49c76', eye:'#3a2618', brow:'#2a1a12', lids:0.45, browAng:0.15, browThick:1.3, browY:0.27, eyeS:0.9, beard:'#3d2416' },
+  einstein:{ skin:'#efc5a0', eye:'#6b4a2e', brow:'#ecebe6', lids:0.5, browAng:-0.32, browThick:1.6, browY:0.29, eyeS:0.95, hair:'#f4f3ef' },
+};
+const OUTLINE_MAT = HAS3D ? new THREE.MeshBasicMaterial({color:'#1a1210',side:THREE.BackSide}) : null;
+function buildCaricHead(id,r){
+  const c=CARIC[id], g=new THREE.Group(), outl=[];
+  const add=(gm,m,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,line=true)=>{ const o=new THREE.Mesh(gm,m); o.position.set(x*r,y*r,z*r); o.scale.set(sx*r,sy*r,sz*r); o.rotation.set(rx,ry,rz); o.castShadow=true; o.userData.toon=!!(m.isMeshToonMaterial); g.add(o); if(line) outl.push(o); return o; };
+  const skin=mat(c.skin), skinD=mat(new THREE.Color(c.skin).multiplyScalar(0.8).getStyle()), lip=mat('#9a5646');
+  const long = id==='ataturk';
+  // kafatası: Atatürk'te daha uzun ve köşeli yüz
+  add(SPH(),skin,0,0.1,-0.02,long?0.82:0.98,long?1.14:1.06,0.93);
+  add(SPH(),skin,0,-0.42,0.1,long?0.66:0.8,long?0.68:0.6,0.78);
+  if(long){ add(SPH(),skin,0,-0.92,0.36,0.26,0.16,0.2); for(const s of [-1,1]) add(CAP(),skinD,s*0.42,-0.36,0.7,0.012,0.14,0.012,0,0,s*0.35,false); }
+  for(const s of [-1,1]){ add(SPH(),skin,s*(long?0.88:0.96),-0.02,-0.06,0.14,0.26,0.12); add(SPH(),skinD,s*(long?0.91:0.99),-0.02,-0.04,0.06,0.14,0.06,0,0,0,false); }
+  // gözler
+  for(const s of [-1,1]){ const k=c.eyeS, ex=s*0.32, ey=0.04, ez=long?0.8:0.84;
+    add(SPH(),basic('#fbfbf8'),ex,ey,ez,0.19*k,0.2*k,0.1,0,0,0,false);
+    add(SPH(),basic(c.eye),ex,ey-0.02,ez+0.055,0.11*k,0.12*k,0.05,0,0,0,false);
+    add(SPH(),basic('#0d0b0a'),ex,ey-0.02,ez+0.085,0.05*k,0.056*k,0.03,0,0,0,false);
+    add(SPH(),basic('#ffffff'),ex+0.04,ey+0.03,ez+0.1,0.024,0.024,0.015,0,0,0,false);
+    add(SPH(),skin,ex,ey+0.19*k-0.12*c.lids*k,ez+0.012,0.215*k,0.13*k,0.11,0,0,-s*0.18*c.lids,false);
+    if(id==='einstein') add(SPH(),skinD,ex,ey-0.19,ez-0.01,0.18,0.055,0.08,0,0,0,false);
+    const bt=c.browThick; add(CAP(),mat(c.brow),ex+s*0.02,ey+c.browY,ez-0.0,0.05*bt,0.17,0.06*bt,0.1,0,Math.PI/2+s*c.browAng);
+  }
+  // burun
+  if(id==='ataturk'){ add(CAP(),skin,0,-0.06,0.84,0.07,0.2,0.085,-0.28); add(SPH(),skin,0,-0.3,0.96,0.095,0.08,0.09); for(const s of [-1,1]) add(SPH(),skinD,s*0.055,-0.29,0.92,0.03,0.022,0.02,0,0,0,false); }
+  if(id==='fatih'){ add(SPH(),skin,0,0.02,0.92,0.075,0.1,0.08); add(CAP(),skin,0,-0.1,1.0,0.085,0.15,0.09,-0.75); add(SPH(),skin,0,-0.26,1.08,0.1,0.11,0.1); add(SPH(),skin,0,-0.33,1.04,0.07,0.06,0.07); for(const s of [-1,1]) add(SPH(),skin,s*0.1,-0.27,0.98,0.065,0.06,0.06); }
+  if(id==='einstein'){ add(SPH(),skin,0,-0.14,0.96,0.15,0.15,0.13); for(const s of [-1,1]) add(SPH(),skin,s*0.12,-0.19,0.92,0.07,0.07,0.06); for(let i=0;i<3;i++) add(CAP(),skinD,0,0.42+i*0.09,0.86-i*0.05,0.012,0.22,0.012,0,0,Math.PI/2,false); }
+  // ağız
+  if(id==='ataturk'){ add(CAP(),lip,0,-0.5,0.8,0.02,0.12,0.02,0,0,Math.PI/2,false); for(const s of [-1,1]) add(CAP(),lip,s*0.12,-0.52,0.79,0.016,0.03,0.016,0,0,Math.PI/2+s*0.7,false); }
+  // saç ve sakal
+  if(id==='ataturk'){ const hm=mat(c.hair), hd=mat(new THREE.Color(c.hair).multiplyScalar(0.8).getStyle());
+    add(SPH(),hm,0,0.5,-0.14,0.88,0.72,0.92);
+    add(SPH(),hm,0,0.98,0.16,0.62,0.3,0.55,0.35);
+    for(const s of [-1,1]){ add(SPH(),hm,s*0.42,0.92,0.34,0.3,0.2,0.3,0.4,0,-s*0.3); add(SPH(),hm,s*0.74,0.32,-0.22,0.2,0.4,0.56); } }
+  if(id==='einstein'){ const hm=mat(c.hair);
+    for(let i=0;i<26;i++){ const th=Math.PI*0.42+(i/25)*Math.PI*1.16, el=-0.2+((i*7)%10)/10*1.0, rr=1.0+(i%3)*0.07;
+      add(SPH(),hm,Math.sin(th)*rr*Math.cos(el*0.6),0.05+el*0.7,Math.cos(th)*rr*Math.cos(el*0.6)-0.05,0.3+(i%4)*0.04,0.26+(i%3)*0.05,0.3); }
+    for(let i=0;i<12;i++){ const th=Math.PI*0.45+(i/11)*Math.PI*1.1, y=0.1+(i%4)*0.18; const cn=add(CONE(),hm,Math.sin(th)*1.2,y,Math.cos(th)*1.2-0.1,0.1,0.36,0.1); cn.rotation.set(Math.cos(th)*1.4,0,-Math.sin(th)*1.4); }
+    add(SPH(),hm,0,0.76,-0.42,0.78,0.42,0.6);
+    add(SPH(),hm,0,-0.36,0.9,0.42,0.15,0.16); for(const s of [-1,1]) add(SPH(),hm,s*0.32,-0.44,0.82,0.17,0.15,0.12);
+    add(SPH(),skinD,0,-0.54,0.86,0.12,0.04,0.05,0,0,0,false); }
+  if(id==='fatih'){ const w=mat('#fbf8f0'), wd=mat('#e6dfd0'), red=mat('#b3262b'), bd=mat(c.beard);
+    add(SPH(),w,0,1.02,-0.04,1.2,0.68,1.18);
+    for(let i=0;i<3;i++) add(TOR(),i%2?wd:w,0,0.58+i*0.18,-0.02,0.95-i*0.08,0.95-i*0.08,1.15,Math.PI/2+0.1*(i-1),0,0.08*(i-1));
+    add(CONE(),red,0,1.66,-0.04,0.22,0.4,0.22); add(SPH(),red,0,1.5,-0.04,0.25,0.1,0.25);
+    add(SPH(),bd,0,-0.56,0.38,0.82,0.72,0.62);
+    const cone=add(CONE(),bd,0,-1.12,0.55,0.34,0.6,0.28); cone.rotation.x=Math.PI+0.3;
+    for(const s of [-1,1]){ add(SPH(),bd,s*0.66,-0.15,0.32,0.22,0.42,0.3); add(CAP(),bd,s*0.15,-0.4,0.98,0.045,0.13,0.045,0,0,Math.PI/2+s*0.45); }
+    add(SPH(),skin,0,-0.5,0.92,0.2,0.06,0.06,0,0,0,false); }
+  for(const o of outl){ const l=new THREE.Mesh(o.geometry,OUTLINE_MAT); l.position.copy(o.position); l.rotation.copy(o.rotation); l.scale.copy(o.scale).multiplyScalar(1.045); l.userData.outline=true; g.add(l); }
+  return g;
+}
+
 function buildKitHero(id){
   const look=LOOKS[id]; if(!look||!KIT.ready) return null;
   const root=THREE.SkeletonUtils.clone(KIT.body.scene);
   const bones=new Map(); let skel=null; const hidden=new Set();
   root.traverse(o=>{ if(o.isBone) bones.set(o.name,o); if(o.isSkinnedMesh){ o.frustumCulled=false; o.castShadow=true; o.material=toToon(o.material); o.userData.toon=true; if(!skel) skel=o.skeleton; } });
-  const realHead=KIT.heads[id]||null;
+  const caric=CARIC[id]||null, realHead=caric?null:(KIT.heads[id]||null);
   for(const pid of look.parts){
-    if(realHead&&/^(hair|beard)_/.test(pid)) continue;
+    if((realHead||caric)&&/^(hair|beard)_/.test(pid)) continue;
     const g=KIT.parts[pid]; if(!g) continue;
     g.scene.traverse(o=>{ if(!o.isSkinnedMesh) return;
       const bs=o.skeleton.bones.map(b=>bones.get(b.name)||skel.bones[0]);
@@ -1388,13 +1445,16 @@ function buildKitHero(id){
   const head=bones.get('head'), acc=new THREE.Group(); root.add(acc);
   const T=(c,o)=>{ const m=mat(c,o); return m; };
   const turban=(color,band,h=1,s=1)=>{ acc.add(mesh(SPH(),T(color),cx,top-hr*0.12+hr*0.28*h,cz,hr*0.96*s,hr*0.5*h*s,hr*0.96*s,true)); acc.add(mesh(TOR(),T(color),cx,top-hr*0.32,cz,hr*0.86*s,hr*0.86*s,hr*1.1)); if(band) acc.add(mesh(TOR(),T(band),cx,top-hr*0.18,cz,hr*0.95*s,hr*0.95*s,hr*0.5)); };
+  if(caric){ root.traverse(o=>{ if(o.isMesh&&(o.name==='skin_head'||o.name.startsWith('face_'))) o.visible=false; });
+    const ch=buildCaricHead(id,hr); ch.position.set(cx,(hb.min.y+hb.max.y)/2,cz); if(fz<0) ch.rotation.y=Math.PI; acc.add(ch);
+  }
   if(realHead){ root.traverse(o=>{ if(o.isMesh&&(o.name==='skin_head'||o.name.startsWith('face_'))) o.visible=false; });
     const hm=realHead.scene.clone(true); const bb=new THREE.Box3().setFromObject(hm), sz=new THREE.Vector3(); bb.getSize(sz);
     const fix=({fatih:{yaw:0.85,scale:1.35}})[id]||{}; const k=((hb.max.x-hb.min.x)*1.12)/Math.max(0.01,sz.x)*(fix.scale||1); hm.scale.setScalar(k); if(fix.yaw) hm.rotation.y=fix.yaw;
     hm.traverse(o=>{ if(o.isMesh){ o.material=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:TOON}); o.userData.toon=true; o.castShadow=true; } });
     hm.position.set(cx,hb.min.y-(hb.max.y-hb.min.y)*0.08,cz); if(fz<0) hm.rotation.y+=Math.PI; acc.add(hm);
   }
-  if(!realHead) switch(look.hat){
+  if(!realHead&&!caric) switch(look.hat){
     case 'kalpak': acc.add(mesh(CYL(),T('#2c241f'),cx,top+hr*0.2,cz,hr*0.98,hr*0.85,hr*0.98,true)); acc.add(mesh(SPH(),T('#2c241f'),cx,top+hr*0.62,cz,hr*0.98,hr*0.12,hr*0.98)); break;
     case 'kavuk_big': turban('#fbf8ef',null,1.25,1.02); acc.add(mesh(CONE(),T('#b3262b'),cx,top+hr*0.62,cz,hr*0.18,hr*0.32,hr*0.18)); break;
     case 'kavuk_tall': acc.add(mesh(CYL(),T('#fbf8ef'),cx,top+hr*0.35,cz,hr*0.62,hr*1.05,hr*0.62,true)); acc.add(mesh(TOR(),T('#fbf8ef'),cx,top-hr*0.25,cz,hr*0.95,hr*0.95,hr*1.4)); break;
@@ -1402,8 +1462,8 @@ function buildKitHero(id){
     case 'turban': turban('#fbf8ef',null,1); break;
     case 'turban_huge': turban('#fbf8ef',null,1.35,1.08); break;
   }
-  if(look.moustache&&!realHead) acc.add(mesh(SPH(),T(look.moustache),cx,mid-hr*0.32,front-fz*hr*0.04,hr*0.34,hr*0.1,hr*0.14));
-  if(look.glasses&&!realHead) for(const s of [-1,1]){ const g=mesh(TOR(),T('#151515'),cx+s*hr*0.36,mid+hr*0.02,front+fz*hr*0.02,hr*0.2,hr*0.2,hr*0.4); acc.add(g); }
+  if(look.moustache&&!realHead&&!caric) acc.add(mesh(SPH(),T(look.moustache),cx,mid-hr*0.32,front-fz*hr*0.04,hr*0.34,hr*0.1,hr*0.14));
+  if(look.glasses&&!realHead&&!caric) for(const s of [-1,1]){ const g=mesh(TOR(),T('#151515'),cx+s*hr*0.36,mid+hr*0.02,front+fz*hr*0.02,hr*0.2,hr*0.2,hr*0.4); acc.add(g); }
   if(head) head.attach(acc);
   const hips=bones.get('hips'), tb=KIT.tb, tr=(tb.max.x-tb.min.x)/2;
   const skirtTo=(color,bottom,flare)=>{ const g=new THREE.Group(); root.add(g); const yTop=KIT.hipsY+KIT.H*0.04, h=yTop-bottom; g.add(mesh(geo('robe',()=>new THREE.CylinderGeometry(0.78,1.25,1,20,1,true)),mat(color,{side:THREE.DoubleSide}),(tb.min.x+tb.max.x)/2,bottom+h/2,(tb.min.z+tb.max.z)/2,tr*flare,h,tr*flare*0.9,true)); if(hips) hips.attach(g); };
